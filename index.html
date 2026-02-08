@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Dictado por voz</title>
+
+<style>
+  body {
+    margin: 0;
+    padding: 20px;
+    min-height: 100vh;
+    background: #111;
+    color: white;
+    font-family: Arial, sans-serif;
+    box-sizing: border-box;
+  }
+
+  .botones {
+    display: flex;
+    gap: 10px;
+  }
+
+  button {
+    padding: 12px 20px;
+    font-size: 16px;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+  }
+
+  #grabar {
+    background: #00ff88;
+  }
+
+  #parar {
+    background: #ff5555;
+  }
+
+  #texto {
+    margin-top: 20px;
+    padding: 15px;
+    min-height: 150px;
+    border-radius: 10px;
+    background: #222;
+    font-size: 18px;
+    line-height: 1.4;
+    white-space: pre-wrap;
+  }
+
+  .info {
+    margin-top: 10px;
+    font-size: 14px;
+    opacity: 0.7;
+  }
+</style>
+</head>
+<body>
+
+<div class="botones">
+  <button id="grabar">🎤 Grabar</button>
+  <button id="parar">⏹️ Parar</button>
+</div>
+
+<div id="texto"></div>
+<div class="info">Hablá y el texto se escribe solo</div>
+
+<script>
+  const grabarBtn = document.getElementById("grabar");
+  const pararBtn = document.getElementById("parar");
+  const textoDiv = document.getElementById("texto");
+
+  const SpeechRecognition =
+    window.SpeechRecognition || window.webkitSpeechRecognition;
+
+  if (!SpeechRecognition) {
+    alert("Tu navegador no soporta reconocimiento de voz 😕");
+  } else {
+    const recognition = new SpeechRecognition();
+    recognition.lang = "es-ES";
+    recognition.continuous = true;
+    recognition.interimResults = true;
+
+    recognition.onresult = (event) => {
+      let textoFinal = "";
+
+      for (let i = 0; i < event.results.length; i++) {
+        textoFinal += event.results[i][0].transcript;
+      }
+
+      textoDiv.textContent = textoFinal;
+    };
+
+    grabarBtn.onclick = () => {
+      recognition.start();
+      grabarBtn.disabled = true;
+      pararBtn.disabled = false;
+      grabarBtn.textContent = "🎙️ Escuchando...";
+    };
+
+    pararBtn.onclick = () => {
+      recognition.stop();
+      grabarBtn.disabled = false;
+      grabarBtn.textContent = "🎤 Grabar";
+    };
+
+    pararBtn.disabled = true;
+  }
+</script>
+
+</body>
+</html>
